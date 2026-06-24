@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Dashboard - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">E-COM ANALYSIS</a>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Analysis</a></li>
+            <li><a href="clustering.html">K-Means</a></li>
+            <li><a href="regression.html">Forecast</a></li>
+            <li><a href="anomaly.html">Anomaly</a></li>
+            <li><a href="ocr.html">OCR</a></li>
+            <li><a href="llm.html">NLP Chat</a></li>
+            <li><a href="profile.html">Profile</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">Data Insights</h1>
+        <div class="glass-panel" style="display: flex; flex-direction: column; gap: 1.5rem; flex: 1;">
+            <div style="display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap;">
+                <select id="x-axis"><option value="" disabled selected>Select X-Axis (Categories)</option></select>
+                <select id="y-axis"><option value="" disabled selected>Select Y-Axis (Values)</option></select>
+                <button class="btn" onclick="loadData()" id="loadBtn">Generate Graph</button>
+            </div>
+            <div id="loading" style="display:none; text-align:center; opacity:0.7;">Crunching data...</div>
+            <div style="position: relative; flex: 1; min-height: 400px; background: #ffffff; border-radius: 16px; padding: 1rem;">
+                <canvas id="chart"></canvas>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 AI Suite. All rights reserved.</footer>
+
+    <script>
+        let myChart = null;
+
+        const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+
+        async function init() {
+            try {
+                let res = await fetch(`${API_BASE}/api/columns`);
+                let data = await res.json();
+                let xSel = document.getElementById('x-axis');
+                let ySel = document.getElementById('y-axis');
+                
+                // Populate X-axis (Categorical)
+                data.categorical.forEach(c => {
+                    let o = document.createElement('option'); o.text = c; o.value = c;
+                    xSel.add(o);
+                });
+                
+                // Populate Y-axis (Numerical)
+                data.numerical.forEach(c => {
+                    let o = document.createElement('option'); o.text = c; o.value = c;
+                    ySel.add(o);
+                });
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        async function loadData() {
+            let xCol = document.getElementById('x-axis').value;
+            let yCol = document.getElementById('y-axis').value;
+            if(!xCol || !yCol) return alert('Select both X and Y axis!');
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('loadBtn').disabled = true;
+
+            try {
+                let res = await fetch(`${API_BASE}/api/data?x=${encodeURIComponent(xCol)}&y=${encodeURIComponent(yCol)}`);
+                let d = await res.json();
+                
+                if(myChart) myChart.destroy();
+                
+                Chart.defaults.color = '#000000';
+                Chart.defaults.font.family = "'Outfit', sans-serif";
+                const ctx = document.getElementById('chart').getContext('2d');
+                
+                myChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: d.labels,
+                        datasets: [{
+                            label: `Total ${yCol} by ${xCol}`,
+                            data: d.values,
+                            backgroundColor: 'rgba(0, 212, 255, 0.6)',
+                            borderColor: 'rgba(0, 212, 255, 1)',
+                            borderWidth: 2, borderRadius: 6
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } catch(e) {
+                alert('Failed to load chart.');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('loadBtn').disabled = false;
+            }
+        }
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Dashboard - Real Profile</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-container { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; width: 100%; }
+        .profile-card { padding: 2rem; background: rgba(0,0,0,0.4); border-radius: 16px; text-align: center; border: 1px solid var(--glass-border); transition: all 0.3s ease; }
+        .avatar { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #ff007f, #00d4ff); margin: 0 auto 1.5rem auto; border: 4px solid var(--glass-border); }
+        .stat-box { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1rem; margin-top: 1rem; }
+        @media(max-width: 800px) { .profile-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">E-COM ANALYSIS</a>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Analysis</a></li>
+            <li><a href="clustering.html">K-Means</a></li>
+            <li><a href="regression.html">Forecast</a></li>
+            <li><a href="anomaly.html">Anomaly</a></li>
+            <li><a href="ocr.html">OCR</a></li>
+            <li><a href="llm.html">NLP Chat</a></li>
+            <li><a href="profile.html">Profile</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <h1 class="page-title">Management Profile</h1>
+        <div class="profile-container">
+            
+            <!-- Edit Form -->
+            <div class="glass-panel" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <h2>Update Store Data</h2>
+                <div>
+                    <label style="color:var(--text-secondary); margin-bottom:0.5rem; display:block;">Store Manager Name</label>
+                    <input type="text" id="p-name" placeholder="E.g. Jane Doe">
+                </div>
+                <div>
+                    <label style="color:var(--text-secondary); margin-bottom:0.5rem; display:block;">Store Branch Name</label>
+                    <input type="text" id="p-store" placeholder="E.g. Electronics Hub USA">
+                </div>
+                <div>
+                    <label style="color:var(--text-secondary); margin-bottom:0.5rem; display:block;">Target Sales Goal ($)</label>
+                    <input type="number" id="p-goal" placeholder="E.g. 1000000">
+                </div>
+                <button class="btn" style="margin-top: 1rem;" onclick="updateProfile()">Save Config & Update Profile</button>
+            </div>
+
+            <!-- Profile Display Card -->
+            <div class="glass-panel">
+                <div class="profile-card" id="user-profile">
+                    <div class="avatar"></div>
+                    <h2 id="display-name" style="margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px;">New Manager</h2>
+                    <p id="display-store" style="color: var(--accent); font-weight: 600; font-size: 1.1rem; letter-spacing: 0.5px;">Store: Not Assigned</p>
+                    
+                    <div class="stat-box">
+                        <p style="color: var(--text-secondary); margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.9rem;">Target Revenue Goal</p>
+                        <h1 id="display-goal" style="color: #00d4ff; font-weight: 800; font-size: 2.5rem;">$0.00</h1>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script>
+        function updateProfile() {
+            const name = document.getElementById('p-name').value;
+            const store = document.getElementById('p-store').value;
+            const goal = document.getElementById('p-goal').value;
+
+            if(name) document.getElementById('display-name').innerText = name;
+            if(store) document.getElementById('display-store').innerText = store;
+            if(goal) {
+                const formatted = Number(goal).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+                document.getElementById('display-goal').innerText = formatted;
+            }
+            
+            // Add a vibrant glow animation to signify real-time update
+            const card = document.getElementById('user-profile');
+            card.style.transform = 'scale(1.03)';
+            card.style.boxShadow = '0 0 40px rgba(0, 212, 255, 0.6), 0 0 20px rgba(255, 0, 127, 0.4)';
+            card.style.borderColor = 'rgba(0, 212, 255, 0.8)';
+            
+            setTimeout(() => {
+                card.style.transform = 'scale(1)';
+                card.style.boxShadow = '0 15px 35px 0 rgba(0, 0, 0, 0.4)';
+                card.style.borderColor = 'var(--glass-border)';
+            }, 600);
+        }
+    </script>
+</body>
+</html>

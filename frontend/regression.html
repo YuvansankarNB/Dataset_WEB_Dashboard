@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Analysis - Predictive Forecast</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">E-COM ANALYSIS</a>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Analysis</a></li>
+            <li><a href="clustering.html">K-Means</a></li>
+            <li><a href="regression.html" class="active">Forecast</a></li>
+            <li><a href="anomaly.html">Anomaly</a></li>
+            <li><a href="ocr.html">OCR</a></li>
+            <li><a href="llm.html">NLP Chat</a></li>
+            <li><a href="profile.html">Profile</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">Supervised ML: Linear Regression</h1>
+        <p class="subtitle">Predicting Future Profits derived from historical Sales velocity.</p>
+
+        <div class="glass-panel" style="flex: 1; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:center; margin: 20px 0;">
+            
+            <div style="
+                display:flex; 
+                align-items:center; 
+                gap: 12px; 
+                padding: 12px 18px; 
+                border: 1px solid #ddd; 
+                border-radius: 8px; 
+                background: #f9f9f9;
+            ">
+                
+                <label for="period" style="
+                    font-size: 14px; 
+                    color: #333;
+                ">
+                    Forecast Period:
+                </label>
+
+                <input 
+                    type="number" 
+                    id="period" 
+                    min="1" 
+                    value="12"
+                    style="
+                        width: 70px;
+                        padding: 6px;
+                        border: 1px solid #ccc;
+                        border-radius: 6px;
+                        font-size: 14px;
+                        text-align: center;
+                        outline: none;
+                    "
+                >
+
+                <span style="font-size: 13px; color: #555;">months</span>
+
+                <button id="forecastBtn" style="
+                    padding: 7px 14px;
+                    border: none;
+                    border-radius: 6px;
+                    background: #007bff;
+                    color: white;
+                    font-size: 14px;
+                    cursor: pointer;
+                ">
+                    Generate
+                </button>
+
+            </div>
+
+        </div>
+
+            <div id="loading" style="text-align:center; margin-bottom: 1rem; color: #ff007f;">
+                Calculating Prediction Matrix...
+            </div>
+
+            <div style="position: relative; flex: 1; min-height: 500px; background: #ffffff; border-radius: 16px; padding: 1rem;">
+                <canvas id="chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+   <script>
+const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+
+async function load() {
+    try {
+        let res = await fetch(`${API_BASE}/api/regression`);
+        let d = await res.json();
+
+        Chart.defaults.font.family = "'Outfit', sans-serif";
+        Chart.defaults.color = '#000000';
+
+        const ctx = document.getElementById('chart').getContext('2d');
+
+        window.chartInstance = new Chart(ctx, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    {
+                        type: 'line',
+                        label: `Predictive Forecast Line (Coef: ${d.coef.toFixed(2)})`,
+                        data: d.line,
+                        borderColor: '#ff007f',
+                        backgroundColor: 'transparent',
+                        tension: 0.3,
+                        borderWidth: 3
+                    },
+                    {
+                        type: 'scatter',
+                        label: 'Historical Data points',
+                        data: d.scatter,
+                        backgroundColor: '#007bff'
+                    }
+                ]
+            },
+            options: {
+    maintainAspectRatio: false,
+    scales: {
+        x: {
+            type: 'linear',
+            beginAtZero: false,
+            title: {
+                display: true,   // ✅ IMPORTANT
+                text: 'Sales',
+                color: '#000',
+                font: {
+                    size: 14,
+                    weight: 'bold'
+                }
+            }
+        },
+        y: {
+            beginAtZero: false,
+            title: {
+                display: true,   // ✅ IMPORTANT
+                text: 'Profit',
+                color: '#000',
+                font: {
+                    size: 14,
+                    weight: 'bold'
+                }
+            }
+        }
+    }
+}
+        });
+
+        document.getElementById('loading').innerText = 'Regression Complete!';
+    } catch(e) {
+        document.getElementById('loading').innerText = 'Algorithm Failed.';
+        console.error(e);
+    }
+}
+
+// Forecast future using user input
+async function forecastFuture() {
+    const monthsAhead = parseInt(document.getElementById('period').value);
+    if(isNaN(monthsAhead) || monthsAhead <= 0) return alert("Enter a valid period.");
+
+    try {
+        let res = await fetch(`${API_BASE}/api/regression`);
+        let d = await res.json();
+
+        // Get last real sales value
+        const lastSales = d.scatter.map(p => p.x).reduce((a,b) => Math.max(a,b), 0);
+
+        // Generate future sales
+        const step = (Math.max(...d.scatter.map(p=>p.x)) - Math.min(...d.scatter.map(p=>p.x))) / d.scatter.length;
+        const futureSales = Array.from({length: monthsAhead}, (_, i) => lastSales + (i+1)*step);
+
+        // Predict profit
+        const futureProfit = futureSales.map(s => s * d.coef);
+
+        let futureData = futureSales.map((x, i) => ({x: x, y: futureProfit[i]}));
+
+        // ✅ IMPORTANT FIX: connect with last real point
+        futureData.unshift({
+            x: lastSales,
+            y: lastSales * d.coef
+        });
+
+        // Update chart
+        window.chartInstance.data.datasets = [
+            {
+                type: 'line',
+                label: `Predictive Forecast Line (Coef: ${d.coef.toFixed(2)})`,
+                data: d.line,
+                borderColor: '#ff007f',
+                backgroundColor: 'transparent',
+                tension: 0.3,
+                borderWidth: 3
+            },
+            {
+                type: 'scatter',
+                label: 'Historical Data points',
+                data: d.scatter,
+                backgroundColor: '#007bff'
+            },
+            {
+                type: 'line',
+                label: `Future Forecast (${monthsAhead} months)`,
+                data: futureData,
+                borderColor: '#ff9900',
+                backgroundColor: 'transparent',
+                borderDash: [5,5],
+                tension: 0.3,
+                borderWidth: 2
+            }
+        ];
+
+        window.chartInstance.update();
+        document.getElementById('loading').innerText = 'Forecast Generated!';
+
+    } catch(e) {
+        document.getElementById('loading').innerText = 'Forecast Failed.';
+        console.error(e);
+    }
+}
+
+document.getElementById('forecastBtn').addEventListener('click', forecastFuture);
+
+// Initial load
+load();
+</script>
+</body>
+</html>

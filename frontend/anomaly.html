@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Analysis - Anomaly Detection</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">E-COM ANALYSIS</a>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Analysis</a></li>
+            <li><a href="clustering.html">K-Means</a></li>
+            <li><a href="regression.html">Forecast</a></li>
+            <li><a href="anomaly.html" class="active">Anomaly</a></li>
+            <li><a href="ocr.html">OCR</a></li>
+            <li><a href="llm.html">NLP Chat</a></li>
+            <li><a href="profile.html">Profile</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <h1 class="page-title">Fraud ML: Isolation Forest</h1>
+        <p class="subtitle">Scourting transactions to isolate mathematically anomalous behavior.</p>
+        <div class="glass-panel" style="flex: 1; display:flex; flex-direction:column;">
+            <div id="loading" style="text-align:center; margin-bottom: 1rem; color: #ff007f;">Executing Isolation Trees...</div>
+            <div style="position: relative; flex: 1; min-height: 400px; background: #ffffff; border-radius: 16px; padding: 1rem;">
+                <canvas id="chart"></canvas>
+            </div>
+        </div>
+    </div>
+    <script>
+        const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:5000' : '';
+        async function load() {
+            try {
+                let res = await fetch(`${API_BASE}/api/anomaly`);
+                let d = await res.json();
+                
+                let normal = d.data.filter(i=>!i.is_anomaly).map(i=>({x:i.x, y:i.y}));
+                let anomaly = d.data.filter(i=>i.is_anomaly).map(i=>({x:i.x, y:i.y}));
+
+                Chart.defaults.font.family = "'Outfit', sans-serif";
+                Chart.defaults.color = '#000000';
+                const ctx = document.getElementById('chart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [
+                            {label: 'Normal Transactions', data: normal, backgroundColor: '#00d4ff'},
+                            {label: 'Critical Anomalies', data: anomaly, backgroundColor: '#ff0000', pointRadius: 8, pointStyle: 'rectRot'}
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                type: 'linear',
+                                title: {
+                                    display: true,
+                                    text: 'Sales',
+                                    font: {
+                                        size: 14,
+                                        weight: 'bold'
+                                    }
+                                }
+                            },
+                            y: {
+                                title: {
+                                    display: true,
+                                    text: 'Profit',
+                                    font: {
+                                        size: 14,
+                                        weight: 'bold'
+                                    }
+                                }
+                            }
+                        }
+                }
+                });
+                document.getElementById('loading').innerHTML = `Isolated ${anomaly.length} highly anomalous points for review.`;
+            } catch(e) { document.getElementById('loading').innerText = 'Model Check Failed.';}
+        }
+        load();
+    </script>
+</body>
+</html>

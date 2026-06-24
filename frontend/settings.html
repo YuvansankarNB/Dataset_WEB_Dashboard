@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Dashboard - Settings</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; border-bottom: 1px solid var(--glass-border); }
+        .setting-row:last-child { border-bottom: none; }
+        .toggle { appearance: none; width: 50px; height: 26px; background: rgba(0,0,0,0.4); border-radius: 50px; position: relative; cursor: pointer; border: 1px solid var(--glass-border); transition: 0.3s; }
+        .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; transition: 0.3s; }
+        .toggle:checked { background: var(--accent); }
+        .toggle:checked::after { left: 26px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">E-COM ANALYSIS</a>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="dashboard.html">Analysis</a></li>
+            <li><a href="clustering.html">K-Means</a></li>
+            <li><a href="regression.html">Forecast</a></li>
+            <li><a href="anomaly.html">Anomaly</a></li>
+            <li><a href="ocr.html">OCR</a></li>
+            <li><a href="llm.html">NLP Chat</a></li>
+            <li><a href="profile.html">Profile</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <h1 class="page-title">Preferences</h1>
+        <div class="glass-panel" style="max-width: 600px; width: 100%;">
+            <div class="setting-row">
+                <div>
+                    <h3>Dark Mode</h3>
+                    <p style="color:var(--text-secondary); font-size: 0.9rem;">Toggle deep contrast UI colors.</p>
+                </div>
+                <input type="checkbox" class="toggle" checked>
+            </div>
+            <div class="setting-row">
+                <div>
+                    <h3>LLM Stream Mode</h3>
+                    <p style="color:var(--text-secondary); font-size: 0.9rem;">Typewriter effect for AI responses.</p>
+                </div>
+                <input type="checkbox" class="toggle" checked>
+            </div>
+            <div class="setting-row">
+                <button class="btn" style="width: 100%; border-radius: 12px; font-size:1rem;" onclick="alert('Settings Saved!')">Save Preferences</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
